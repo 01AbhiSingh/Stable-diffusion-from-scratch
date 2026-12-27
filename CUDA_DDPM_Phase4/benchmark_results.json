@@ -1,0 +1,140 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "torch": "2.13.0+cu130",
+  "batch": 16,
+  "steps": 200,
+  "results": [
+    {
+      "name": "Phase 1  brute force (FP32)",
+      "ms_per_step": 12.82595468499494,
+      "min": 12.788419640019129,
+      "max": 12.918376784982684,
+      "speedup_vs": {
+        "phase1": 1.0,
+        "phase2": 0.7219192412898701,
+        "best_compiled": 0.3996279439521105
+      }
+    },
+    {
+      "name": "Phase 2  eager (BF16)",
+      "ms_per_step": 9.259303475009801,
+      "min": 9.192108060015016,
+      "max": 9.28028173500934,
+      "speedup_vs": {
+        "phase1": 1.3851964912491825,
+        "phase2": 1.0,
+        "best_compiled": 0.5535632257675884
+      }
+    },
+    {
+      "name": "Phase 2  torch.compile",
+      "ms_per_step": 6.453306459989108,
+      "min": 6.399278229982883,
+      "max": 6.465809315013757,
+      "speedup_vs": {
+        "phase1": 1.9875012545145097,
+        "phase2": 1.4348153977217797,
+        "best_compiled": 0.7942610399438736
+      }
+    },
+    {
+      "name": "torch.compile + ch.last + BF16 weights",
+      "ms_per_step": 5.125609899987467,
+      "min": 5.113984099989466,
+      "max": 5.142322655010503,
+      "speedup_vs": {
+        "phase1": 2.50232751521459,
+        "phase2": 1.8064783812424825,
+        "best_compiled": 1.0
+      }
+    },
+    {
+      "name": "Phase 3  CUDA reverse kernel",
+      "ms_per_step": 9.186421759986843,
+      "min": 9.135344504975365,
+      "max": 9.198235194999143,
+      "speedup_vs": {
+        "phase1": 1.396186134285795,
+        "phase2": 1.0079336347630379,
+        "best_compiled": 0.5579549942190776
+      }
+    },
+    {
+      "name": "Phase 4a new reverse kernel only",
+      "ms_per_step": 9.280517400002282,
+      "min": 9.242942620003305,
+      "max": 9.293103429990879,
+      "speedup_vs": {
+        "phase1": 1.3820301317458643,
+        "phase2": 0.9977141441497136,
+        "best_compiled": 0.5522978600294641
+      }
+    },
+    {
+      "name": "Phase 4b + fused GroupNorm+SiLU",
+      "ms_per_step": 7.293525374989258,
+      "min": 7.268218274984974,
+      "max": 7.314186844996584,
+      "speedup_vs": {
+        "phase1": 1.7585398042183173,
+        "phase2": 1.2695237212393242,
+        "best_compiled": 0.7027616463177131
+      }
+    },
+    {
+      "name": "Phase 4c1 + BF16 weights",
+      "ms_per_step": 6.819741469989822,
+      "min": 6.775952780008083,
+      "max": 6.852844954992179,
+      "speedup_vs": {
+        "phase1": 1.8807098101057609,
+        "phase2": 1.3577205991979664,
+        "best_compiled": 0.7515841945831293
+      }
+    },
+    {
+      "name": "Phase 4c2 + channels_last",
+      "ms_per_step": 5.832849885009637,
+      "min": 5.704911494976841,
+      "max": 5.911361670005135,
+      "speedup_vs": {
+        "phase1": 2.1989173282099217,
+        "phase2": 1.5874407292404549,
+        "best_compiled": 0.8787488107931991
+      }
+    },
+    {
+      "name": "Phase 4d + CUDA graph  (final)",
+      "ms_per_step": 5.565574595020735,
+      "min": 5.553641024998797,
+      "max": 5.583462214999599,
+      "speedup_vs": {
+        "phase1": 2.3045158170137072,
+        "phase2": 1.6636743101590403,
+        "best_compiled": 0.9209489177583058
+      }
+    },
+    {
+      "name": "Control: 4a + CUDA graph",
+      "ms_per_step": 8.888266374997329,
+      "min": 8.862788149999687,
+      "max": 8.895353369989607,
+      "speedup_vs": {
+        "phase1": 1.4430209608787512,
+        "phase2": 1.0417445972429673,
+        "best_compiled": 0.5766714996757741
+      }
+    },
+    {
+      "name": "(Phase 2 eager again: drift check)",
+      "ms_per_step": 9.274830159993144,
+      "min": 9.251186530018458,
+      "max": 9.292906565024168,
+      "speedup_vs": {
+        "phase1": 1.382877579831006,
+        "phase2": 0.9983259332283715,
+        "best_compiled": 0.5526365239653354
+      }
+    }
+  ]
+}

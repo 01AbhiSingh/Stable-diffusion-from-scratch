@@ -1,0 +1,31 @@
+NVIDIA GeForce RTX 4050 Laptop GPU | PyTorch 2.13.0+cu130
+
+GroupNorm+SiLU, BF16 in and out, batch 16: microseconds of GPU time per call
+     C x H x W calls/step   PyTorch   Phase 3   P4 NCHW   P4 NHWC
+  64 x 32 x 32          8     70.70     28.49     19.89     19.08
+ 128 x 32 x 32          2    132.24     47.92     36.05     34.79
+ 192 x 32 x 32          1    301.27     68.34     51.86     46.03
+  64 x 16 x 16          1     35.83     15.46      9.40      9.07
+ 128 x 16 x 16          6     47.22     19.66     13.69     11.08
+ 192 x 16 x 16          1     59.32     25.78     18.39     14.64
+ 256 x 16 x 16          1     70.88     29.09     21.97     19.61
+ 384 x 16 x 16          1    100.57     38.75     30.36     26.46
+   128 x 8 x 8          1     14.43     12.84      7.27      8.39
+   256 x 8 x 8         10     35.83     15.39      9.91      9.27
+   384 x 8 x 8          1     41.60     19.00     13.24     10.32
+   512 x 8 x 8          2     47.61     19.69     14.74     11.78
+ per UNet step         35    2190.8     844.3     594.5     539.4
+NHWC also removes layout conversions around the convolutions; those are not in this table.
+
+Reverse step including noise generation, batch 16: microseconds of GPU time
+  Phase 3: 5.24
+  Phase 4: 1.76
+  PyTorch: 10.59
+
+P4 NHWC, microseconds per call by chunk_pixels (batch 16)
+     C x H x W        8       16       32       64      128      256
+  64 x 32 x 32    66.98    28.82    21.52    19.42    26.24    46.91
+ 128 x 16 x 16    16.96    12.77    10.34    14.54    24.98    46.74
+ 256 x 16 x 16    32.08    21.24    19.49    18.61    26.55    47.44
+   256 x 8 x 8     7.67     6.69     8.40    13.69        -        -
+   512 x 8 x 8    15.67    12.84    11.46    15.07        -        -
