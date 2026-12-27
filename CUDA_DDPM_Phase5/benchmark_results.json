@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Phase 2 eager",
+    "python": true,
+    "ms": 9.062842000021192,
+    "min": 9.006986945023527,
+    "max": 9.071126359995105
+  },
+  {
+    "name": "torch.compile, tuned (last winner)",
+    "python": true,
+    "ms": 5.057497109992255,
+    "min": 5.05562247501075,
+    "max": 5.067828760002158
+  },
+  {
+    "name": "torch.compile, rebuilt UNet",
+    "python": true,
+    "ms": 4.958341769997787,
+    "min": 4.953942129977804,
+    "max": 4.982437689977814
+  },
+  {
+    "name": "Phase 4 CUDA",
+    "python": false,
+    "ms": 5.507636905022082,
+    "min": 5.4863521750303335,
+    "max": 5.522669015008432
+  },
+  {
+    "name": "Phase 5 CUDA",
+    "python": false,
+    "ms": 4.645643799995014,
+    "min": 4.629977924996638,
+    "max": 4.662025974976132
+  },
+  {
+    "name": "torch.compile, tuned   + cudnn.benchmark",
+    "python": true,
+    "ms": 5.1103342849819455,
+    "min": 5.03442069501034,
+    "max": 5.131921895008418
+  },
+  {
+    "name": "torch.compile, rebuilt + cudnn.benchmark",
+    "python": true,
+    "ms": 4.991931625008874,
+    "min": 4.9770786900262465,
+    "max": 5.009617099967727
+  },
+  {
+    "name": "Phase 5 CUDA           + cudnn.benchmark",
+    "python": false,
+    "ms": 4.685055204972741,
+    "min": 4.629716020026535,
+    "max": 4.687921700024162
+  },
+  {
+    "name": "(Phase 2 eager again: drift check)",
+    "python": null,
+    "ms": 9.173818990020663,
+    "min": 9.131919940009539,
+    "max": 9.2254587449861
+  }
+]

@@ -1,0 +1,76 @@
+/home/eric-ml/ml-training-inference/lib/python3.10/site-packages/torch/_dynamo/variables/functions.py:2590: UserWarning: Dynamo detected a call to a `functools.lru_cache`-wrapped function at 'upsampling.py:156'. Dynamo ignores the cache wrapper and directly traces the wrapped function. Silent incorrectness is only a *potential* risk, not something we have observed. Enable TORCH_LOGS=+dynamo for a DEBUG stack trace.
+
+This call originates from:
+  File "/home/eric-ml/ml-training-inference/lib/python3.10/site-packages/diffusers/models/upsampling.py", line 156, in forward
+    if dtype == torch.bfloat16 and is_torch_version("<", "2.1"):
+
+  torch._dynamo.utils.warn_once(msg)
+/home/eric-ml/ml-training-inference/lib/python3.10/site-packages/torch/_dynamo/variables/functions.py:2590: UserWarning: Dynamo detected a call to a `functools.lru_cache`-wrapped function at 'upsampling.py:180'. Dynamo ignores the cache wrapper and directly traces the wrapped function. Silent incorrectness is only a *potential* risk, not something we have observed. Enable TORCH_LOGS=+dynamo for a DEBUG stack trace.
+
+This call originates from:
+  File "/home/eric-ml/ml-training-inference/lib/python3.10/site-packages/diffusers/models/upsampling.py", line 180, in forward
+    if dtype == torch.bfloat16 and is_torch_version("<", "2.1"):
+
+  torch._dynamo.utils.warn_once(msg)
+W1227 23:27:18.800000 132448 torch/_inductor/utils.py:1953] [1/0] Not enough SMs to use max_autotune_gemm mode
+USDT:2026-12-27 23:28:11 132448:132448 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-27 23:28:11 132448:132448 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-27 23:28:12 132448:132448 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-27 23:28:12 132448:132448 SyncActivityProfilerHandler.cpp:59] profiler_stop
+NVIDIA GeForce RTX 4050 Laptop GPU | PyTorch 2.13.0+cu130 | batch 16
+
+Phase 2 eager                                9.063 ms/step   (9.007-9.071)
+torch.compile, tuned (last winner)           5.057 ms/step   (5.056-5.068)
+torch.compile, rebuilt UNet                  4.958 ms/step   (4.954-4.982)
+Phase 4 CUDA                                 5.508 ms/step   (5.486-5.523)
+Phase 5 CUDA                                 4.646 ms/step   (4.630-4.662)
+torch.compile, tuned   + cudnn.benchmark     5.110 ms/step   (5.034-5.132)
+torch.compile, rebuilt + cudnn.benchmark     4.992 ms/step   (4.977-5.010)
+Phase 5 CUDA           + cudnn.benchmark     4.685 ms/step   (4.630-4.688)
+(Phase 2 eager again: drift check)           9.174 ms/step   (9.132-9.225)
+
+Best Python: 4.958 ms  torch.compile, rebuilt UNet  (1.83x vs eager)
+Best CUDA:   4.646 ms  Phase 5 CUDA  (1.95x vs eager)
+CUDA vs best Python: 1.067x -> CUDA wins
+Drift between the two eager runs: +1.2% (a smaller gap than this is noise)
+
+Where the GPU time goes, per step
+  torch.compile, rebuilt UNet
+    convolution / matmul              57.0 launches    3891.9 us
+    compiler-generated (triton)       96.0 launches     995.1 us
+    attention (flash)                  1.0 launches      98.3 us
+    other PyTorch                     13.1 launches      19.0 us
+    total GPU time                   167.1 launches    5004.3 us
+  Phase 5 CUDA
+    convolution / matmul              57.0 launches    3872.0 us
+    apply_kernel                      36.0 launches     364.2 us
+    merge_kernel                      21.0 launches     298.0 us
+    attention_kernel                   1.0 launches      59.6 us
+    stats_kernel                      17.0 launches      49.9 us
+    upsample_kernel                    2.0 launches      15.0 us
+    other PyTorch                      3.3 launches       5.9 us
+    ddpm_reverse_kernel                1.0 launches       2.3 us
+    total GPU time                   138.3 launches    4666.9 us
+
+Microseconds of GPU time by chunk_pixels (batch 16)
+                                          8       16       32       64
+64 x 32 x 32
+  merge residual + norm               75.36    36.08    29.28    26.17
+  merge residual + concat + norm      75.21    36.08    28.19    25.24
+  norm with table                     69.82    30.23    22.43    18.91
+128 x 16 x 16
+  merge residual + norm               21.23    16.35    14.53    18.53
+  merge residual + concat + norm      20.11    16.49    13.85    18.44
+  norm with table                     15.67    13.46    10.91    14.59
+256 x 16 x 16
+  merge residual + norm               41.50    29.57    26.67    27.17
+  merge residual + concat + norm      39.63    28.03    26.06    25.46
+  norm with table                     34.21    22.24    20.10    19.15
+256 x 8 x 8
+  merge residual + norm               10.80     9.49    10.93    17.48
+  merge residual + concat + norm      10.04     9.02    10.57    17.54
+  norm with table                      8.10     7.13     8.92    13.95
+512 x 8 x 8
+  merge residual + norm               19.69    17.07    15.20    19.08
+  merge residual + concat + norm      19.45    16.50    14.38    18.98
+  norm with table                     16.02    13.38    11.70    15.27
