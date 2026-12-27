@@ -28,3 +28,16 @@ checkpoints/
 
 # Misc
 .ipynb_checkpoints/
+
+# Build outputs
+build/
+*.so
+*.o
+
+# Local files
+/*.patch
+/*.zip
+/race_layout_preview.mp4
+demo/race_data.npz
+demo/*.mp4
+profiler_results/
