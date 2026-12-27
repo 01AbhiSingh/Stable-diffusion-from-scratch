@@ -13,31 +13,55 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--compile", action="store_true")
+    parser.add_argument("--channels-last",action="store_true")
     args = parser.parse_args()
 
     device = torch.device("cuda")
     cfg = load_config("configs/mnist.yaml")
 
-    # Load our trained EMA model
+    # ============================================================
+    # MODEL INITIALIZATION
+    # ============================================================
+
     model = get_model(cfg).to(device)
 
-    checkpoint = read_checkpoint(
-        project_path("checkpoints/last.pt"),
-        map_location="cpu"
-    )
+    checkpoint_path = project_path("checkpoints/last.pt")
 
-    ema = checkpoint.get("ema_state_dict")
+    if checkpoint_path.exists():
 
-    if ema is not None:
-        weights = ema["model"]
-    else:
-        weights = checkpoint.get(
-            "model_state_dict",
-            checkpoint.get("model")
+        print(f"Loading checkpoint: {checkpoint_path}")
+
+        checkpoint = read_checkpoint(
+            checkpoint_path,
+            map_location="cpu"
         )
 
-    model.load_state_dict(weights, strict=True)
+        ema = checkpoint.get("ema_state_dict")
+
+        if ema is not None:
+            weights = ema["model"]
+            print("Using EMA weights")
+        else:
+            weights = checkpoint.get(
+                "model_state_dict",
+                checkpoint.get("model")
+            )
+
+        if weights is None:
+            raise KeyError("Checkpoint contains no model weights")
+
+        model.load_state_dict(weights, strict=True)
+
+    else:
+
+        print("Checkpoint not found.")
+        print("Using randomly initialized U-Net for profiling.")
+
     model.eval()
+
+    if args.channels_last:
+        model = model.to(memory_format=torch.channels_last)
+        print("Model converted to channels_last")
 
     if args.compile:
         torch._dynamo.config.recompile_limit = 32
@@ -51,6 +75,10 @@ def main():
         args.batch_size, 1, 32, 32,
         device=device
     )
+    if args.channels_last:
+        x = x.to(memory_format=torch.channels_last)
+
+        print("Input strides:", x.stride())
 
     t = torch.full(
         (args.batch_size,),
@@ -98,6 +126,22 @@ def main():
     output_dir.mkdir(exist_ok=True)
 
     name = "compiled" if args.compile else "eager"
+
+    if args.channels_last:
+        name += "_channels_last"
+        trace_path = output_dir / f"unet_{name}.json"
+
+    # ============================================================
+    # EXPORT PROFILER TRACE
+    # ============================================================
+
+    output_dir = Path("profiler_results")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    name = "compiled" if args.compile else "eager"
+
+    if args.channels_last:
+        name += "_channels_last"
 
     trace_path = output_dir / f"unet_{name}.json"
 
